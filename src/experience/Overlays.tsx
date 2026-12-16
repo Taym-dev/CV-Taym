@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, FileText, Mail, Power } from "lucide-react"
 import { useEffect, useState } from "react"
 
-import { GithubIcon, LinkedinIcon } from "@/components/icons"
+import { LinkedinIcon } from "@/components/icons"
 import { profile } from "@/data/cv"
 
 import { sound } from "./audio"
@@ -209,10 +209,6 @@ function GoodbyeScreen() {
               <a className={`${link} animate-rise-in [animation-delay:0.5s]`} href={`mailto:${profile.email}`}>
                 <Mail className="size-4" aria-hidden="true" />
                 mail mij
-              </a>
-              <a className={`${link} animate-rise-in [animation-delay:0.6s]`} href={profile.github} target="_blank" rel="noopener noreferrer">
-                <GithubIcon className="size-4" />
-                github
               </a>
               {profile.linkedin && (
                 <a className={`${link} animate-rise-in [animation-delay:0.7s]`} href={profile.linkedin} target="_blank" rel="noopener noreferrer">

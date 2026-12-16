@@ -10,8 +10,6 @@ export const profile = {
   education: "mbo 4 · Da Vinci College",
   city: "Dordrecht",
   email: "alsudani.taym@gmail.com",
-  github: "https://github.com/Taym-dev",
-  repo: "https://github.com/Taym-dev/CV-Taym",
   linkedin: "", // CHECK: plak hier je LinkedIn-URL, leeg = verborgen
   cvPdf: "", // CHECK: zet cv.pdf in /public en vul hier "cv.pdf" in
   photo: "portrait.jpg",
@@ -103,7 +101,6 @@ export const projects: Project[] = [
     text: "Mijn cv als 3D-kamer. De computer bouwde ik in Blender met Python, de site draait op React Three Fiber met een eigen CRT-shader.",
     role: "Ontwerp en bouw",
     tags: ["React", "Three.js", "Blender", "GLSL"],
-    link: { label: "Bekijk de code", href: "https://github.com/Taym-dev/CV-Taym" },
     accent: "red",
   },
 ]

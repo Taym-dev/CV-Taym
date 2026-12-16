@@ -575,9 +575,6 @@ export class ScreenCanvas {
     this.link(profile.email, 240, y, 40, () => {
       window.location.href = `mailto:${profile.email}`
     })
-    y += 64
-    this.text("github", 70, y + 4, 28, DIM)
-    this.link(profile.github.replace("https://", ""), 240, y, 40, () => window.open(profile.github, "_blank", "noopener"))
     if (profile.linkedin) {
       y += 64
       this.text("linkedin", 70, y + 4, 28, DIM)

@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowUpRight, Mail, Printer } from "lucide-react"
 import { useEffect, useRef, type ReactNode } from "react"
 
-import { GithubIcon, LinkedinIcon } from "@/components/icons"
+import { LinkedinIcon } from "@/components/icons"
 import { education, experience, hero, languages, profile, projects, softSkills, stack, tldr } from "@/data/cv"
 
 import { restart, store, useStore } from "./store"
@@ -88,10 +88,6 @@ export function TextVersion() {
             <a href={`mailto:${profile.email}`} className={primaryBtn}>
               <Mail className="size-4" aria-hidden="true" />
               Mail mij
-            </a>
-            <a href={profile.github} target="_blank" rel="noopener noreferrer" className={secondaryBtn}>
-              <GithubIcon className="size-4" />
-              GitHub
             </a>
             {profile.linkedin && (
               <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className={secondaryBtn}>
@@ -199,10 +195,6 @@ export function TextVersion() {
             <a href={`mailto:${profile.email}`} className={primaryBtn}>
               <Mail className="size-4" aria-hidden="true" />
               {profile.email}
-            </a>
-            <a href={profile.github} target="_blank" rel="noopener noreferrer" className={secondaryBtn}>
-              <GithubIcon className="size-4" />
-              {profile.github.replace("https://", "")}
             </a>
             {profile.linkedin && (
               <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className={secondaryBtn}>
