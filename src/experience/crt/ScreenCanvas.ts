@@ -439,9 +439,9 @@ export class ScreenCanvas {
       while (size > 18 && this.measure(r.when, size) > dateCol) size--
       this.text(r.when, 70, y + (28 - size) / 2 + 2, size, DIM)
       this.text(this.typed(r.what, t - at, 50), textX, y, 31, BRIGHT, "left", 6)
-      y += 36
+      y += 33
       this.text(r.note, textX, y, 24, MID)
-      y += 40
+      y += 35
     })
   }
 

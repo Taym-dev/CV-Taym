@@ -52,7 +52,7 @@ export const tldr: { label: string; title: string; text: string; accent: Accent 
 // CHECK: vul aan met wat je echt gebruikt; dit is een voorzet
 export const stack = {
   "Front-end": ["HTML", "CSS", "JavaScript", "TypeScript", "React", "Tailwind"],
-  "Back-end": ["PHP", "Python", "C#", "SQL", "REST API's"],
+  "Back-end": ["PHP", "Python", "C#", "Blazor", "SQL", "REST API's"],
   Game: ["Roblox Studio", "Luau"],
   Tools: ["Git", "GitHub", "VS Code", "Figma", "Blender"],
 }
@@ -119,6 +119,13 @@ export type Job = {
 export const experience: { development: Job[]; other: Job[] } = {
   development: [
     {
+      role: "Mede-oprichter",
+      company: "CarPlayHero",
+      when: "Eigen bedrijf", // CHECK: vul de jaren in, bijvoorbeeld "2024 – 2025"
+      text: "Mijn eigen bedrijf, opgericht met een compagnon. Als mede-CEO en programmeur bouwde ik de webshop in C# met Blazor.",
+      gained: "Ondernemen & een webshop bouwen",
+    },
+    {
       role: "Stagiair",
       company: "Webroses",
       when: "Aug 2024 – Feb 2025",
@@ -167,7 +174,7 @@ export const softSkills = [
 
 export const education = [
   { school: "Da Vinci College Dordrecht", what: "mbo 4 Software Developer", when: "2023 – heden", current: true },
-  { school: "Stedelijk Dalton", what: "Vmbo kader, techniek", when: "2018 – 2023", current: false },
+  { school: "Stedelijk Dalton", what: "Mavo", when: "2018 – 2023", current: false },
 ]
 
 // CHECK: niveaus
