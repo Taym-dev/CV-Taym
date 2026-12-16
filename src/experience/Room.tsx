@@ -3,6 +3,8 @@ import { useFrame } from "@react-three/fiber"
 import { useMemo, useRef } from "react"
 import * as THREE from "three"
 
+import { profile } from "@/data/cv"
+
 import { CORD_PULL, CORD_TOP, LAMP, rig } from "./rig"
 import { fx } from "./store"
 
@@ -218,25 +220,26 @@ function Floppies() {
   )
 }
 
-/** Framed print on the wall, catches a little of the lamp light. */
+/** Framed black and white portrait on the wall, catches a little of the lamp light. */
 function Poster() {
+  const photo = useTexture(`${import.meta.env.BASE_URL}${profile.photo}`)
+  photo.colorSpace = THREE.SRGBColorSpace
+  photo.anisotropy = 8
   return (
     <group position={[0.55, 0.78, -0.49]}>
       <mesh castShadow>
         <boxGeometry args={[0.42, 0.56, 0.02]} />
         <meshStandardMaterial color="#141414" roughness={0.6} />
       </mesh>
+      {/* Passe-partout, then the print. */}
       <mesh position={[0, 0, 0.011]}>
-        <planeGeometry args={[0.36, 0.5]} />
-        <meshStandardMaterial color="#d9d3c4" roughness={0.9} />
+        <planeGeometry args={[0.37, 0.51]} />
+        <meshStandardMaterial color="#e6e2d8" roughness={0.9} />
       </mesh>
-      {/* Simple print: a few stacked bars, like a wireframe of a page. */}
-      {[0.14, 0.06, -0.02, -0.1].map((y, i) => (
-        <mesh key={y} position={[-0.02 + (i % 2) * 0.03, y, 0.012]}>
-          <planeGeometry args={[0.24 - i * 0.03, 0.035]} />
-          <meshStandardMaterial color={i === 0 ? "#2f6b45" : "#3a3a3a"} roughness={0.9} />
-        </mesh>
-      ))}
+      <mesh position={[0, 0.01, 0.012]}>
+        <planeGeometry args={[0.3, 0.4]} />
+        <meshStandardMaterial map={photo} roughness={0.75} />
+      </mesh>
     </group>
   )
 }

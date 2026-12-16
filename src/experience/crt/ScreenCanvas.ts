@@ -25,6 +25,10 @@ const BOOT_DELAY = 0.8
 const LOAD_FROM = 2.6
 const LOAD_TO = 5.0
 
+const PHOTO_URL = `${import.meta.env.BASE_URL}${profile.photo}`
+/** Height / width of the portrait photo. */
+const PHOTO_RATIO = 4 / 3
+
 type Region = { x: number; y: number; w: number; h: number; onClick: () => void }
 
 /** Dutch date ranges without dashes: "2025 – 2026" becomes "2025 tot 2026". */
@@ -60,6 +64,7 @@ export class ScreenCanvas {
     this.texture.flipY = false
     this.texture.colorSpace = THREE.SRGBColorSpace
     this.texture.anisotropy = 4
+    this.loadPortrait()
   }
 
   // ---------------------------------------------------------------------------
@@ -363,13 +368,112 @@ export class ScreenCanvas {
     return y + lines.length * size * 1.15
   }
 
+  /** Text that wraps around something: widthAt(y) gives the room for the line at y. */
+  private flowParagraph(str: string, x: number, y: number, widthAt: (y: number) => number, size: number, t: number, color = MID, cps = 90) {
+    this.ctx.font = `${size}px ${FONT}`
+    const lineH = size * 1.15
+    const lines: string[] = []
+    let line = ""
+    for (const w of str.split(" ")) {
+      const test = line ? `${line} ${w}` : w
+      if (line && this.ctx.measureText(test).width > widthAt(y + lines.length * lineH)) {
+        lines.push(line)
+        line = w
+      } else line = test
+    }
+    if (line) lines.push(line)
+    let shown = Math.max(0, Math.floor(t * cps))
+    lines.forEach((l, i) => {
+      if (shown <= 0) return
+      this.text(l.slice(0, shown), x, y + i * lineH, size, color)
+      this.typedChars += Math.min(shown, l.length)
+      shown -= l.length + 1
+    })
+    return y + lines.length * lineH
+  }
+
+  /**
+   * The portrait as phosphor dots: ordered dithering in screen green, built once.
+   * It is drawn line by line from the top, like an old image loading.
+   */
+  private portrait(x: number, y: number, w: number, h: number, t: number) {
+    if (t <= 0 || !this.dither) return
+    const c = this.ctx
+    const shown = Math.min(1, t / 1.4)
+    const rows = Math.ceil(h * shown)
+    c.drawImage(this.dither, 0, 0, this.dither.width, (this.dither.height * rows) / h, x, y, w, rows)
+    // Bright scan line where the picture is still loading.
+    if (shown < 1) {
+      c.fillStyle = BRIGHT
+      c.shadowColor = BRIGHT
+      c.shadowBlur = 12
+      c.fillRect(x, y + rows, w, 2)
+      c.shadowBlur = 0
+    }
+    c.strokeStyle = DIM
+    c.lineWidth = 2
+    c.strokeRect(x - 6, y - 6, w + 12, h + 12)
+  }
+
+  private dither: HTMLCanvasElement | null = null
+
+  private loadPortrait() {
+    const img = new Image()
+    img.onload = () => {
+      // Small source, 2 px dots on screen.
+      const cw = 100
+      const ch = Math.round(cw * PHOTO_RATIO)
+      const src = document.createElement("canvas")
+      src.width = cw
+      src.height = ch
+      const sctx = src.getContext("2d")!
+      sctx.drawImage(img, 0, 0, cw, ch)
+      const data = sctx.getImageData(0, 0, cw, ch)
+      const out = document.createElement("canvas")
+      out.width = cw * 2
+      out.height = ch * 2
+      const o = out.getContext("2d")!
+      o.fillStyle = BG
+      o.fillRect(0, 0, out.width, out.height)
+      const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+      for (let py = 0; py < ch; py++) {
+        for (let px = 0; px < cw; px++) {
+          const i = (py * cw + px) * 4
+          // The pale studio background stays dark, like an unlit tube; the rest gets a little more contrast.
+          const raw = (data.data[i] + data.data[i + 1] + data.data[i + 2]) / 765
+          if (raw > 0.84) continue
+          const lum = Math.min(1, Math.max(0, (raw - 0.05) * 1.3))
+          const threshold = (bayer[(py % 4) * 4 + (px % 4)] + 0.5) / 16
+          if (lum > threshold) {
+            o.fillStyle = lum > 0.8 ? BRIGHT : MID
+            o.fillRect(px * 2, py * 2, 2, 2)
+          }
+        }
+      }
+      this.dither = out
+    }
+    img.src = PHOTO_URL
+  }
+
   private slideIntro(t: number, now: number) {
     this.prompt("whoami", t)
     const x = 70
-    if (t > 0.5) this.text(this.typed("TAYM ALSUDANI", t - 0.5, 18), x, 150, 112, BRIGHT, "left", 20)
-    if (t > 1.4) this.text(this.typed(`${profile.role.toLowerCase()} in opleiding, ${profile.city}`, t - 1.4, 45), x, 270, 38, MID)
+    // Portrait top right; text runs narrow next to it, then full width below it.
+    const pw = 200
+    const ph = Math.round(pw * PHOTO_RATIO)
+    const px = W - 70 - pw
+    const py = 100
+    const narrow = px - x - 30
+    this.portrait(px, py, pw, ph, t - 0.3)
+    let nameSize = 112
+    while (nameSize > 60 && this.measure("TAYM ALSUDANI", nameSize) > narrow) nameSize -= 2
+    if (t > 0.5) this.text(this.typed("TAYM ALSUDANI", t - 0.5, 18), x, 150, nameSize, BRIGHT, "left", 20)
+    const role = `${profile.role.toLowerCase()} in opleiding, ${profile.city}`
+    let roleSize = 38
+    while (roleSize > 26 && this.measure(role, roleSize) > narrow) roleSize -= 1
+    if (t > 1.4) this.text(this.typed(role, t - 1.4, 45), x, 150 + nameSize + 12, roleSize, MID)
     let y = 340
-    if (t > 2.2) y = this.paragraph(hero.intro, x, y, W - 140, 32, t - 2.2, MID, 70)
+    if (t > 2.2) y = this.flowParagraph(hero.intro, x, y, (ly) => (ly < py + ph + 8 ? narrow : W - 140), 30, t - 2.2, MID, 70)
     if (t > 6.2) {
       const status = `> ${profile.status.toLowerCase().replace("&", "en")}`
       const w = this.text(this.typed(status, t - 6.2, 30), x, Math.max(y + 26, 560), 36, BRIGHT, "left", 10)

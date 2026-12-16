@@ -14,7 +14,7 @@ export const profile = {
   repo: "https://github.com/Taym-dev/CV-Taym",
   linkedin: "", // CHECK: plak hier je LinkedIn-URL, leeg = verborgen
   cvPdf: "", // CHECK: zet cv.pdf in /public en vul hier "cv.pdf" in
-  photo: "taym.png",
+  photo: "portrait.jpg",
   status: "Open voor stage & werk", // CHECK
   languages: ["NL", "EN", "AR"],
 }

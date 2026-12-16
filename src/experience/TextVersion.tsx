@@ -7,6 +7,7 @@ import { education, experience, hero, languages, profile, projects, softSkills, 
 import { restart, store, useStore } from "./store"
 
 const range = (s: string) => s.replace(/\s*[–-]\s*/g, " tot ")
+const PHOTO = `${import.meta.env.BASE_URL}${profile.photo}`
 
 /**
  * The whole CV as a plain, readable page. Always in the DOM (screen readers and search
@@ -69,9 +70,20 @@ export function TextVersion() {
       <div className="mx-auto max-w-3xl px-4 pb-24 pt-12 text-base leading-relaxed sm:px-6 sm:pt-16">
         {/* ------------------------------------------------------------ Header */}
         <header>
-          <p className="text-sm font-medium text-[#8fe3a6]">{profile.status}</p>
-          <h1 className="mt-2 text-5xl font-bold tracking-tight text-white [text-wrap:balance] sm:text-6xl">{profile.name}</h1>
-          <p className="mt-4 max-w-2xl text-lg text-[#c9d4cc] [text-wrap:pretty]">{hero.intro}</p>
+          <div className="flex flex-col-reverse gap-6 sm:flex-row sm:items-start sm:justify-between sm:gap-10">
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-[#8fe3a6]">{profile.status}</p>
+              <h1 className="mt-2 text-5xl font-bold tracking-tight text-white [text-wrap:balance] sm:text-6xl">{profile.name}</h1>
+              <p className="mt-4 max-w-xl text-lg text-[#c9d4cc] [text-wrap:pretty]">{hero.intro}</p>
+            </div>
+            <img
+              src={PHOTO}
+              alt={`Portret van ${profile.name}`}
+              width={600}
+              height={798}
+              className="aspect-[3/4] w-32 shrink-0 rounded-md object-cover grayscale sm:w-44"
+            />
+          </div>
           <div className="mt-6 flex flex-wrap gap-2 print:hidden">
             <a href={`mailto:${profile.email}`} className={primaryBtn}>
               <Mail className="size-4" aria-hidden="true" />
