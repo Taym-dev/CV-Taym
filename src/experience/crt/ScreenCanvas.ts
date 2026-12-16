@@ -393,16 +393,15 @@ export class ScreenCanvas {
   }
 
   /**
-   * The portrait as phosphor dots: ordered dithering in screen green, built once.
-   * It is drawn line by line from the top, like an old image loading.
+   * The portrait, sharp and clear, with a light green tint so it belongs on the tube.
+   * It slides open from the top, like an image loading.
    */
   private portrait(x: number, y: number, w: number, h: number, t: number) {
-    if (t <= 0 || !this.dither) return
+    if (t <= 0 || !this.photo) return
     const c = this.ctx
-    const shown = Math.min(1, t / 1.4)
+    const shown = Math.min(1, t / 0.8)
     const rows = Math.ceil(h * shown)
-    c.drawImage(this.dither, 0, 0, this.dither.width, (this.dither.height * rows) / h, x, y, w, rows)
-    // Bright scan line where the picture is still loading.
+    c.drawImage(this.photo, 0, 0, this.photo.width, (this.photo.height * rows) / h, x, y, w, rows)
     if (shown < 1) {
       c.fillStyle = BRIGHT
       c.shadowColor = BRIGHT
@@ -415,42 +414,21 @@ export class ScreenCanvas {
     c.strokeRect(x - 6, y - 6, w + 12, h + 12)
   }
 
-  private dither: HTMLCanvasElement | null = null
+  private photo: HTMLCanvasElement | null = null
 
   private loadPortrait() {
     const img = new Image()
     img.onload = () => {
-      // Small source, 2 px dots on screen.
-      const cw = 100
-      const ch = Math.round(cw * PHOTO_RATIO)
-      const src = document.createElement("canvas")
-      src.width = cw
-      src.height = ch
-      const sctx = src.getContext("2d")!
-      sctx.drawImage(img, 0, 0, cw, ch)
-      const data = sctx.getImageData(0, 0, cw, ch)
+      // Pre-render once at the size it is shown: grey photo times a pale green.
       const out = document.createElement("canvas")
-      out.width = cw * 2
-      out.height = ch * 2
+      out.width = 480
+      out.height = Math.round(480 * PHOTO_RATIO)
       const o = out.getContext("2d")!
-      o.fillStyle = BG
+      o.drawImage(img, 0, 0, out.width, out.height)
+      o.globalCompositeOperation = "multiply"
+      o.fillStyle = "#b4e6c0"
       o.fillRect(0, 0, out.width, out.height)
-      const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
-      for (let py = 0; py < ch; py++) {
-        for (let px = 0; px < cw; px++) {
-          const i = (py * cw + px) * 4
-          // The pale studio background stays dark, like an unlit tube; the rest gets a little more contrast.
-          const raw = (data.data[i] + data.data[i + 1] + data.data[i + 2]) / 765
-          if (raw > 0.84) continue
-          const lum = Math.min(1, Math.max(0, (raw - 0.05) * 1.3))
-          const threshold = (bayer[(py % 4) * 4 + (px % 4)] + 0.5) / 16
-          if (lum > threshold) {
-            o.fillStyle = lum > 0.8 ? BRIGHT : MID
-            o.fillRect(px * 2, py * 2, 2, 2)
-          }
-        }
-      }
-      this.dither = out
+      this.photo = out
     }
     img.src = PHOTO_URL
   }
@@ -459,7 +437,7 @@ export class ScreenCanvas {
     this.prompt("whoami", t)
     const x = 70
     // Portrait top right; text runs narrow next to it, then full width below it.
-    const pw = 200
+    const pw = 230
     const ph = Math.round(pw * PHOTO_RATIO)
     const px = W - 70 - pw
     const py = 100
