@@ -22,14 +22,14 @@ export const hero = {
   subs: ["Van knop tot database.", "Van schets tot live.", "Van bug tot fix."],
   // Korte beschrijving op het beginscherm van de rondleiding.
   intro:
-    "Ik ben Taym, software developer in opleiding uit Dordrecht. Ik bouw het liefst dingen die mensen echt gebruiken: websites, dashboards en mijn eigen Roblox-game. Ik leer door te maken, te testen en het daarna te verbeteren. Naast school werk ik al sinds 2022, dus doorpakken ben ik gewend.",
+    "Ik ben Taym, software developer in opleiding uit Dordrecht. Ik bouw het liefst dingen die mensen echt gebruiken: websites, dashboards en mijn eigen game. Ik leer door te maken, te testen en het daarna te verbeteren. Naast school werk ik al sinds 2022, dus doorpakken ben ik gewend.",
 }
 
 export const tldr: { label: string; title: string; text: string; accent: Accent }[] = [
   {
     label: "Nu",
     title: "Student mbo 4 Software Developer",
-    text: "Da Vinci College in Dordrecht, sinds 2023. Naast school bouw ik aan mijn eigen Roblox-game.",
+    text: "Da Vinci College in Dordrecht, sinds 2023. Naast school bouw ik aan mijn eigen game.",
     accent: "main",
   },
   {
@@ -78,9 +78,9 @@ export const projects: Project[] = [
   },
   {
     title: "CarCompany Simulator",
-    where: "Eigen project, Roblox",
+    where: "Eigen project",
     when: "2026",
-    text: "Mijn eigen Roblox-game. Ik programmeer de auto's, de besturing, de menu's en de systemen erachter in Luau.",
+    text: "Mijn eigen game. Ik programmeer de auto's, de besturing, de menu's en de systemen erachter in Luau.",
     role: "Game developer",
     tags: ["Roblox Studio", "Luau"],
     accent: "yellow",
